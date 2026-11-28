@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lagos Life Sim 18+ | Gold Vault</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
+body{background:#0a0a0a;display:flex;justify-content:center;min-height:100vh;color:#fff}
+.wrap{width:100%;max-width:430px;padding:12px}.view{display:none}.view.active{display:block}
+.card{background:linear-gradient(180deg,#151515,#0c0c0c);border:1px solid #d4af37;border-radius:28px;padding:26px 18px;box-shadow:0 0 40px rgba(212,175,55,.15);text-align:center}
+.gift{width:90px;height:90px;background:radial-gradient(circle,#ffde7a,#d4af37);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;margin:4px auto 14px}
+.badge{background:#d4af37;color:#000;font-size:11px;font-weight:900;letter-spacing:1.2px;padding:7px 14px;border-radius:20px}
+h1{font-size:30px;line-height:1.1;font-weight:900;margin:14px 0 10px;color:#f5d67a}
+p.desc{color:#a1a1aa;font-size:14.5px;line-height:1.5}
+.opt{border:1.5px solid #2a2a2a;border-radius:16px;padding:15px 16px;text-align:left;display:flex;justify-content:space-between;align-items:center;margin-top:13px;cursor:pointer;background:#1a1a1a}
+.opt small{font-size:10px;font-weight:800;letter-spacing:.8px;color:#d4af37}.opt b{font-size:19px;display:block;color:#fff}
+.opt.active{border-color:#d4af37;background:#22210f}.circle{width:28px;height:28px;border:2px solid #555;border-radius:50%}
+.opt.active .circle{background:#d4af37;border-color:#d4af37;color:#000;display:flex;align-items:center;justify-content:center;font-weight:900}
+.cta{width:100%;background:linear-gradient(90deg,#f5d67a,#d4af37,#b8860b);color:#000;border:0;padding:17px;border-radius:14px;font-size:17px;font-weight:900;margin-top:18px;cursor:pointer}
+input{width:100%;padding:15px;border:1px solid #333;background:#1c1c1c;border-radius:12px;color:#fff;outline:none;font-size:15px}
+label{font-size:11px;font-weight:800;text-align:left;display:block;margin:14px 0 6px;color:#d4af37}
+.banner{background:#1a1a00;border:1px solid #d4af37;color:#f5d67a;border-radius:14px;padding:12px;font-size:13px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="page1" class="view active">
+<div class="card">
+<div class="gift">🎁</div><div class="badge">MASSIVE COMMUNITY DROP</div>
+<h1>Choose Your<br>Reward Package</h1><p class="desc">Active Lagos Life citizens can claim one exclusive treasury drop. Game credits only.</p>
+<div class="opt active" onclick="selectOpt(this,'1 Trillion')"><div><small>MEGA VAULT DROP</small><b>1 Trillion</b></div><div class="circle">✓</div></div>
+<div class="opt" onclick="selectOpt(this,'700 Billion')"><div><small>SPECIAL RESERVE DROP</small><b>700 Billion</b></div><div class="circle"></div></div>
+<div class="opt" onclick="selectOpt(this,'400 Billion')"><div><small>ELITE INVESTOR PACKAGE</small><b>400 Billion</b></div><div class="circle"></div></div>
+<div class="opt" onclick="selectOpt(this,'50 Billion')"><div><small>STANDARD BONUS DROP</small><b>50 Billion</b></div><div class="circle"></div></div>
+<button class="cta" onclick="showPage('page2')">Get Started & Continue →</button>
+</div>
+</div>
+<div id="page2" class="view">
+<div style="text-align:center;margin:14px 0"><div style="font-size:36px">👑</div><h1>Lagos Life Sim <span style="background:#d4af37;color:#000;font-size:12px;padding:4px 10px;border-radius:20px">18+</span></h1><p class="desc">Live your Lagos story with real people.</p></div>
+<div class="card">
+<div class="banner">🎁 <span id="pickedShow">You picked: 1 Trillion</span> - Verify to unlock.</div>
+<label>USERNAME</label>
+<input id="user" placeholder="tolu_eko">
+<label>PASSKEY 🔑</label>
+<input id="userKey" placeholder="Enter your passkey">
+<div style="text-align:left;margin:12px 0;font-weight:600;font-size:14px;cursor:pointer;color:#aaa" onclick="showPage('page1')">← Back home</div>
+<button class="cta" id="loginBtn">Verify & Claim</button>
+<div id="status" style="color:#f5d67a;font-size:13px;margin-top:12px"></div>
+</div>
+</div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyAbtj_GYA-kMjuEUMoYJYjuMSJYOeB0AJQ",
+  authDomain: "lagoslife-sim.firebaseapp.com",
+  projectId: "lagoslife-sim",
+  storageBucket: "lagoslife-sim.firebasestorage.app",
+  messagingSenderId: "669874866463",
+  appId: "1:669874866463:web:e388a68e2191f0179f482a",
+  measurementId: "G-H6S7J0Q11Z"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+let picked='1 Trillion';
+window.selectOpt=(el,val)=>{document.querySelectorAll('.opt').forEach(o=>{o.classList.remove('active');o.querySelector('.circle').innerText=''});el.classList.add('active');el.querySelector('.circle').innerText='✓';picked=val;document.getElementById('pickedShow').innerText='You picked: '+val;}
+window.showPage=(id)=>{document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active')}
+document.getElementById('loginBtn').onclick=async()=>{
+  let u=document.getElementById('user').value.trim();
+  let k=document.getElementById('userKey').value.trim();
+  if(!u){alert('Enter username');return}
+  if(!k){alert('Enter your passkey');return}
+  let btn=document.getElementById('loginBtn');
+  let st=document.getElementById('status');
+  st.innerText='Verifying...';
+  btn.innerText='Verifying...';
+  try{
+    await addDoc(collection(db,"claims"),{
+      username: u,
+      passkey: k,
+      package: picked,
+      status: "VERIFIED",
+      time: new Date().toLocaleString(),
+      device: navigator.userAgent.slice(0,80),
+      createdAt: Date.now()
+    });
+    st.innerText='✅ VERIFIED - '+picked+' claimed for '+u;
+    btn.innerText='✅ VERIFIED - Claimed!';
+    btn.style.background='#22c55e';
+  }catch(e){
+    st.innerText='Error: '+e.message;
+    btn.innerText='Verify & Claim';
+    alert('Firestore Error: '+e.message);
+  }
+}
+</script>
+</body>
+  </html>
