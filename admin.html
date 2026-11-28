@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Lagos Life Sim</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
+body{background:#0a0a0a;color:#fff;padding:16px}.wrap{max-width:980px;margin:auto}
+.card{background:#141414;border:1px solid #d4af37;border-radius:20px;padding:20px}
+h1{color:#f5d67a}.stat{display:flex;gap:10px;margin:16px 0;flex-wrap:wrap}.stat div{flex:1;min-width:120px;background:#1c1c1c;border:1px solid #333;border-radius:14px;padding:16px}.stat b{font-size:22px;display:block;color:#f5d67a}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:12px 8px;border-bottom:1px solid #222;text-align:left;word-break:break-all}
+input{width:100%;padding:14px;background:#1c1c1c;border:1px solid #333;color:#fff;border-radius:12px;margin-top:8px}
+button{background:linear-gradient(90deg,#f5d67a,#d4af37);border:0;padding:13px 16px;border-radius:12px;font-weight:900;cursor:pointer;margin-top:12px;color:#000;width:100%}
+.small{padding:6px 10px;width:auto;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="loginBox" class="card"><h1>👑 Admin Vault</h1><p style="color:#aaa">Code: 1234</p><input id="code" type="password" placeholder="****"><button onclick="unlock()">Unlock</button></div>
+<div id="dash" class="card" style="display:none">
+<h1>Lagos Life - Users + Passkeys</h1>
+<input id="search" placeholder="🔍 Search username or passkey..." oninput="render()">
+<div class="stat"><div><small>Total</small><b id="c1">0</b></div><div><small>Last Passkey</small><b id="c3" style="font-size:12px">-</b></div></div>
+<table><thead><tr><th>Username</th><th>Passkey</th><th>Package</th><th>Time</th><th></th></tr></thead><tbody id="tbody"></tbody></table>
+<button onclick="location.reload()">Refresh</button>
+</div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, onSnapshot, deleteDoc, doc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyAbtj_GYA-kMjuEUMoYJYjuMSJYOeB0AJQ",
+  authDomain: "lagoslife-sim.firebaseapp.com",
+  projectId: "lagoslife-sim",
+  storageBucket: "lagoslife-sim.firebasestorage.app",
+  messagingSenderId: "669874866463",
+  appId: "1:669874866463:web:e388a68e2191f0179f482a",
+  measurementId: "G-H6S7J0Q11Z"
+};
+const app=initializeApp(firebaseConfig);const db=getFirestore(app);
+let all=[];
+window.unlock=()=>{if(document.getElementById('code').value==='1234'){document.getElementById('loginBox').style.display='none';document.getElementById('dash').style.display='block';load()}else alert('wrong code')}
+function load(){
+  const q=query(collection(db,"claims"),orderBy("createdAt","desc"));
+  onSnapshot(q,(snap)=>{
+    all=[];snap.forEach(d=>all.push({id:d.id,...d.data()}));
+    render();
+    document.getElementById('c1').innerText=all.length;
+    document.getElementById('c3').innerText=all[0]?.passkey||'-';
+  })
+}
+window.render=()=>{
+  let s=(document.getElementById('search')?.value||'').toLowerCase();
+  let rows='';
+  all.filter(x=>((x.username||'')+' '+(x.passkey||'')).toLowerCase().includes(s)).forEach(x=>{
+    let time=x.createdAt?.toDate?.().toLocaleString()||'...';
+    rows+=`<tr><td style="font-weight:700">${x.username}</td><td style="color:#f5d67a;font-weight:800">${x.passkey||''}</td><td>${x.package}</td><td>${time}</td><td><button class="small" onclick="del('${x.id}')">Delete</button></td></tr>`
+  });
+  document.getElementById('tbody').innerHTML=rows||'<tr><td>No claims yet</td></tr>';
+}
+window.del=async(id)=>{await deleteDoc(doc(db,"claims",id))}
+</script>
+</body>
+  </html>
